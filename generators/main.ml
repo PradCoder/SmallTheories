@@ -2,7 +2,21 @@
 
 open Base
 open Stdio
+open Theories
+open Syntax
+open Example
+(* open Syntax
+open Example *)
 
+(*
+Iterative deepening
+
+*)
+(*
+Do weird let operations
+whcih is the alternative
+to monads in ocaml
+*)
 
 (*
 Indcutive type for naturals: see nat.ml / nat.mli
@@ -21,13 +35,19 @@ enumerate_theory : Nat.t -> string list
      c : a
 *)
 
+(* I should try asking myself how could this look like in code *)
+
+(* Term build type *)
+(* type termb = TB.a *)
+
 type theory1 = Nat.t list
 
 (* Multisorted
 
 types (# of sorts) x names (# of ops) x arity
+
 *)
-type theoryn = Nat.t * Nat.t * Nat.t
+type theoryn = Nat.t * (Nat.t list) list
 
 (* size: the k-th operation (1-indexed) with arity t costs k + t + 1 *)
 let size (ts : theory1) : Nat.t =
@@ -67,7 +87,8 @@ Convert to name
 name : nat -> string
 if x < 26 then char(ord('a')+x) else (char(ord('a')+x%26) ^ itos(x/26)))
 
-unique name per index: a..z, then a1..z1, a2..z2, ... *)
+unique name per index: a..z, then a1..z1, a2..z2, ...
+*)
 let name (x : Nat.t) : string =
   let base = Nat.of_int_exn 26 in
   let c = String.of_char (Char.of_int_exn (Char.to_int 'a' + Nat.to_int Nat.(x % base))) in
@@ -92,10 +113,79 @@ Example enumerate 5;;
 1: b : a -> a -> a -> a (+1+3+1)
 
 *)
+
+(* let brute_force_equation (ts: TB list) : TBlist *)
+(*
+-- (a * b) * c = a * (b * c)
+
+    ((a * b) * c) * d
+  = (a * (b * c)) * d
+  = a * ((b * c) * d)
+  = a * (b * (c * d))
+  = (a * b) * (c * d))
+  = (a * b) * (c * d)
+*)
 let pretty_print (ts : theory1) : string =
   let sort = name Nat.zero ^ " : type" in
   let ops = List.mapi ~f:(fun i t -> name (Nat.of_int_exn (i + 1)) ^ " : " ^ arrows t) ts in
   String.concat ~sep:"\n" (sort :: ops)
+
+let magma : theory = {
+    sorts = 1 (* number of sorts in the theory *)
+  ; operations = [ Op {args = [0 ; 0]; ret = 0} ] (* 0 type args and ret type 0*)
+  ; axioms = [] (* *)
+}
+
+(*
+
+I think we're aiming to work on magmoids and
+Heterogeneous Algebras, so I should try to think about generalizing to that
+structure
+*)
+
+let monoid : theory = {
+    sorts = 1
+  ; operations = [ Op {args = [0 ; 0]; ret = 0} ]
+  ; axioms = [associativity 1 1]
+}
+
+(* should remove later *)
+let check_theory_in_main a = match Check.check_theory a with
+| Ok () -> print_endline "OK Checks Out"
+| Error e -> print_endline (Check.error_to_string e)
+
+(*
+    How to implement things, fair interleaving and >>--
+    pickSort, pickVar, pickOperation
+    Generating terms of a sort up to a depth
+    Generating equation
+    Adding the result to axioms and checking the theory
+*)
+
+
+(*********** Enumeration code ***********)
+
+
+let emptytheory : theory = {
+   sorts = 0
+  ; operations = []
+  ; axioms = []
+}
+
+(* unsort annoying *)
+(* Fair disjunction *)
+let rec interleave (xs :'a list) (ys : 'a list) : 'a list =
+  match xs with
+  | [] -> ys
+  | x::xs -> x :: interleave ys xs
+
+let rec ( >>- ) (xs :'a list) (f: ('a -> ('b list))) : 'b list =
+  match xs with
+  | [] -> []
+  | x::xs -> interleave (f x) (xs >>- f)
+
+(* oooh so I have to move the arguments to the return type to make it polymorphic -- weird *)
+let ( -<< )  (f : 'a -> ('b list)) (xs : 'a list) : 'b list = ( >>- ) xs f
 
 let () =
   let default = Nat.of_int_exn 9 in

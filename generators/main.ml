@@ -187,6 +187,17 @@ let rec ( >>- ) (xs :'a list) (f: ('a -> ('b list))) : 'b list =
 (* oooh so I have to move the arguments to the return type to make it polymorphic -- weird *)
 let ( -<< )  (f : 'a -> ('b list)) (xs : 'a list) : 'b list = ( >>- ) xs f
 
+(* unboxed type for simulating newtype like in haskell *)
+type 'a e_lab_m = { run_elab_m : theory -> theory * 'a } [@@unboxed]
+(*
+elaborate (m : e_lab_m 'a ) :
+
+app :: Lvl -> TB List -> TB Tm
+
+app f xs = App f
+
+*)
+
 let () =
   let default = Nat.of_int_exn 9 in
   let n =

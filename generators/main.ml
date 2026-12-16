@@ -149,11 +149,6 @@ let monoid : theory = {
   ; axioms = [associativity 1 1]
 }
 
-(* should remove later *)
-let check_theory_in_main a = match Check.check_theory a with
-| Ok () -> print_endline "OK Checks Out"
-| Error e -> print_endline (Check.error_to_string e)
-
 (*
     How to implement things, fair interleaving and >>--
     pickSort, pickVar, pickOperation
@@ -191,12 +186,27 @@ let ( -<< )  (f : 'a -> ('b list)) (xs : 'a list) : 'b list = ( >>- ) xs f
 type 'a e_lab_m = { run_elab_m : theory -> theory * 'a } [@@unboxed]
 (*
 elaborate (m : e_lab_m 'a ) :
-
 app :: Lvl -> TB List -> TB Tm
-
 app f xs = App f
+*)
+
+(*
+
+let fmap (f : 'a -> 'b) (m : 'a e_lab_m) : 'b e_lab_m =
+  let* x = m in (f x)
 
 *)
+
+type tp =
+| Arr of sort * tp
+| El of sort
+
+(*
+infix 4 :->
+  4
+  *)
+
+let ( @-> ) s t = Arr (s, t)
 
 let () =
   let default = Nat.of_int_exn 9 in

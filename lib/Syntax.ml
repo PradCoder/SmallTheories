@@ -24,3 +24,4 @@ type theory = { sorts : int
               ; operations : op list
               ; axioms : formula list
               }
+

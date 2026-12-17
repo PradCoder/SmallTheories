@@ -8,6 +8,7 @@ import Data.Functor
 -- What is a logical framework (not really that useful)
 -- How is MLTT a logical framework (I don't think so)
 -- Encode-Decode maaay be helped with this, non-trivial likelihood
+-- Understanding the code is more useful here to get things to work fast
 
 -- * De Bruijn Bullshit
 

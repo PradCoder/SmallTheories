@@ -9,3 +9,7 @@ Reverse Polish would deal with empty context better (when out of gas)
 
 iterative deepening
 *)
+
+(*
+Colists in ocaml, or streams
+*)

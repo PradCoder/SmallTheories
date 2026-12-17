@@ -1,12 +1,16 @@
 (* understanding the coding scheme for enumerating and generating theories*)
 
-open Base
+open Base (* Using Seq *)
 open Stdio
 open Theories
 open Syntax
 open Example
-(* open Syntax
-open Example *)
+(*
+
+open Syntax
+open Example
+
+*)
 
 (*
 Iterative deepening
@@ -149,15 +153,6 @@ let monoid : theory = {
   ; axioms = [associativity 1 1]
 }
 
-(*
-    How to implement things, fair interleaving and >>--
-    pickSort, pickVar, pickOperation
-    Generating terms of a sort up to a depth
-    Generating equation
-    Adding the result to axioms and checking the theory
-*)
-
-
 (*********** Enumeration code ***********)
 
 
@@ -182,7 +177,11 @@ let rec ( >>- ) (xs :'a list) (f: ('a -> ('b list))) : 'b list =
 (* oooh so I have to move the arguments to the return type to make it polymorphic -- weird *)
 let ( -<< )  (f : 'a -> ('b list)) (xs : 'a list) : 'b list = ( >>- ) xs f
 
-(* unboxed type for simulating newtype like in haskell *)
+(*
+
+  unboxed type for simulating newtype like in haskell
+  unboxed is more performant, TODO what happens when unboxing
+*)
 type 'a e_lab_m = { run_elab_m : theory -> theory * 'a } [@@unboxed]
 (*
 elaborate (m : e_lab_m 'a ) :
@@ -193,18 +192,55 @@ app f xs = App f
 (*
 
 let fmap (f : 'a -> 'b) (m : 'a e_lab_m) : 'b e_lab_m =
-  let* x = m in (f x)
+  let * x = m in (f x)
 
 *)
 
+module Idx : sig
+  type t = private int
+  val of_int : int -> t
+end = struct
+  type t = int
+  let of_int x = x
+end
+(*
+newtype Lvl = Lvl { unLvl :: Int }
+  deriving (Show, Eq)
+
+newtype Sort = Sort { unSort :: Lvl }
+  deriving (Show, Eq)
+
+pickSort :: Thy -> [Sort]
+pickSort thy = [ Sort (Lvl i) | i <- [0.. sorts thy - 1] ]
+*)
+
+(* Perhaps a good idea to redefine sort *)
+let pickSort (thy : theory) : sort list =
+  Sequence.range 0 thy.sorts
+  (* |> Sequence.map ~f:(fun i -> i) *)
+  |> Sequence.to_list
+
+let pickOperation (thy :  theory) (alpha : sort) =
+  List.mapi ~f:(fun i o -> (i, o)) thy.operations |>
+  List.filter ~f:(fun (_, Op { args = _; ret}) -> ret = alpha)
+
+let pushSort (alpha : sort) (o : op) : op =
+  match o with
+  | Op {args; ret } -> Op { args = alpha::args ; ret = ret}
+
+
+  (* Op { args = alpha::o.args ; ret = o.ret} *)
+
 type tp =
-| Arr of sort * tp
-| El of sort
+  | Arr of sort * tp
+  | El of sort
 
 (*
 infix 4 :->
   4
-  *)
+*)
+
+
 
 let ( @-> ) s t = Arr (s, t)
 

@@ -5,6 +5,7 @@ open Stdio
 open Theories
 open Syntax
 open Example
+open Functor
 (*
 
 open Syntax
@@ -169,7 +170,8 @@ let rec interleave (xs :'a list) (ys : 'a list) : 'a list =
   | [] -> ys
   | x::xs -> x :: interleave ys xs
 
-let rec ( >>- ) (xs :'a list) (f: ('a -> ('b list))) : 'b list =
+(* can't label infix functions/operations *)
+let rec ( >>- ) ~ls:(xs :'a list) ~f:(f: ('a -> ('b list))) : 'b list =
   match xs with
   | [] -> []
   | x::xs -> interleave (f x) (xs >>- f)
@@ -229,7 +231,21 @@ let pushSort (alpha : sort) (o : op) : op =
   | Op {args; ret } -> Op { args = alpha::args ; ret = ret}
 
 
+let rec enumerate_operations (thy: theory) : op list =
+  (pickSort thy) >>- (fun alpha ->
+    Op {args = [] ;ret = alpha} :: (pushSort alpha <$> enumerate_operations thy))
   (* Op { args = alpha::o.args ; ret = o.ret} *)
+
+(*
+data Operation =
+  Operation
+  { args :: [Sort]
+  -- ^ Types of the arguments.
+  , ret  :: Sort
+  -- ^ Return type.
+  }
+  deriving (Show)
+*)
 
 type tp =
   | Arr of sort * tp

@@ -2,7 +2,7 @@
 # try 1 sorted equation using pop (bottom up), push_top (top down)
 # and other expression assembler operations
 
-from itertools import chain
+from itertools import chain # for concat map
 # chubby chubby
 
 # so I have size
@@ -18,12 +18,17 @@ def sze (ls : list[int]) -> int :
     # = 15
 # Python again
 
-def enumerate_n_sort(num_sorts : int, num_arity: int) -> list[list[int]]:
+"""
+    constructs an operation of a given arity over all possible permutation of sorts
+"""
+# I think I need to cut down more on arit
+def enumerate_n_sort_fixed_arity(num_sorts : int, num_arity: int) -> list[list[int]]:
     #two sorts to count down and mix and match
     big_lst = []
     def backtrack_create_op(lst,r):
         if r > 0:
-            for i in range(1,num_sorts+1):
+            for i in range(0,num_sorts):
+                # addding an order might help in case
                 backtrack_create_op(lst+[i],r-1)
         else:
             big_lst.append(lst)
@@ -31,6 +36,28 @@ def enumerate_n_sort(num_sorts : int, num_arity: int) -> list[list[int]]:
             # operation[[types on the arity],[return type]]
     backtrack_create_op([],num_arity+1) #num of args + return type (1)
     return big_lst
+
+
+def enumerate_n_sort(num_sorts: int, num_arity: int) -> list[list[list[int]]]:
+    # iterate through the stuff and develop a theory enumerator not restricted to putting
+    # out 1 theory with 1 op
+    """
+        sorts: [1 , 2]
+        arity : 3
+        theory: [
+            {   [0]   ,  [0]  ,   [0]   },
+                    |{   [1]   ,  [0]  ,   [0]   }, {   [0]   ,  [1]  ,   [0]   }, {   [0]   ,  [0]  ,   [1]  }|,
+                    |{   [0]   ,  [0]  ,  [0]   }|
+        ,   {   [0,0]   ,   [0]   },
+                    |{   [ 0 , 1 ]   ,   [ 0 ]   }, {   [ 0 , 1 ]   ,  [ 1 ]   }, {   [ 1 , 1 ]   ,   [ 1 ]   }, {   [ 0 , 0 ]   ,   [ 0 ]   }|,
+                    |{   [ 1 , 0 ]   ,   [ 0 ]   }, {   [ 1 , 0 ]  ,   [ 1 ]   }, {   [ 1 , 1 ]  ,   [ 0 ]   }, {   [ 0 , 0 ]  ,   [ 1 ]   }|
+        ,   {   [ 0 , 0 , 0 ]     },
+                    |{ [ 1 , 0 , 0 ] , [ 0 , 1 , 0 ] , [ 0 , 0 , 1 ] , [ 1 , 1 , 0 ], [ 1 , 0 , 1 ], , [ 1 , 1 , 1 ], [ 1 , 1 , 1 ]}|
+        ,   {}
+        ,   {}
+                ]
+    """
+    return [enumerate_n_sort_fixed_arity(num_sorts, i) for i in range(num_arity+1)]
 
 def enumerate_one_sort(n) -> list[list[int]]:
     def construct (k,lo,r) -> list[list[int]]:
@@ -69,7 +96,11 @@ def name(x: int) -> str:
     return c if x < base else f"{c}{x // base}"
 
 def arrows(t: int) -> str:
+    print("type of arrow",t)
     return " -> ".join([name(t)] * (t + 1))
+
+def arrows_n(ts : list[int]) -> str:
+    return " -> ".join([name(t) for t in ts])
 
 def pretty_print_one(ts: list[int]) -> str:
     sort = f"{name(0)} : type"
@@ -78,7 +109,8 @@ def pretty_print_one(ts: list[int]) -> str:
 
 def pretty_print_n(sorts: int,ts: list[int]) -> str:
     sort = [f"{name(i)} : type" for i in range(sorts)]
-    ops = [f"{name(i + sorts)} : {arrows(t)}" for i, t in enumerate(ts)]
+    print("ts", ts)
+    ops = [f"{name(sorts)} : {arrows_n(ts)}"]
     return "\n".join([*sort, *ops])
 # iterated theories
 def iterate_theories(n) -> int:
@@ -91,9 +123,18 @@ def main():
     for chunk in enumerate_chunks(5):
         for theory in chunk:
             print(f"{pretty_print_one(theory)}\n")
-    print(enumerate_n_sort(2,3))
-    for op in enumerate_n_sort(2,3):
+    # number of sorts is two, number of arity is 3
+    print(enumerate_n_sort_fixed_arity(2,3))
+    for op in enumerate_n_sort_fixed_arity(2,3):
         print(f"{pretty_print_n(2,op)}\n")
+
+    # for some reason I always need to track the number of sorts, I need to find
+    # a cleanway to enuemerate through the stuff cleanly
+    print(enumerate_n_sort(2,3))
+    for chunk in enumerate_n_sort(2,3):
+        for theory in chunk:
+            print(f"{pretty_print_n(2,theory)}\n")
+
 
 
 if __name__ == "__main__":

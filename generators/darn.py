@@ -143,7 +143,7 @@ def iterate_theories(n) -> int:
     return 0
 
 def main():
-    n = int(input())
+    n = int(input()) # I'm debugging this here so enter a random number to proceed
     print(sze([1,2,3]))
     print(enumerate_one_sort(5))
     for chunk in enumerate_chunks(5):

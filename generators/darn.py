@@ -42,7 +42,7 @@ def enumerate_n_sort(num_sorts: int, num_arity: int) -> list[list[list[int]]]:
     # iterate through the stuff and develop a theory enumerator not restricted to putting
     # out 1 theory with 1 op
     """
-        sorts: [1 , 2]
+        sorts: [0 , 1] -- 2 sorts
         arity : 3
         theory: [
             {   [0]   ,  [0]  ,   [0]   },
@@ -52,12 +52,29 @@ def enumerate_n_sort(num_sorts: int, num_arity: int) -> list[list[list[int]]]:
                     |{   [ 0 , 1 ]   ,   [ 0 ]   }, {   [ 0 , 1 ]   ,  [ 1 ]   }, {   [ 1 , 1 ]   ,   [ 1 ]   }, {   [ 0 , 0 ]   ,   [ 0 ]   }|,
                     |{   [ 1 , 0 ]   ,   [ 0 ]   }, {   [ 1 , 0 ]  ,   [ 1 ]   }, {   [ 1 , 1 ]  ,   [ 0 ]   }, {   [ 0 , 0 ]  ,   [ 1 ]   }|
         ,   {   [ 0 , 0 , 0 ]     },
-                    |{ [ 1 , 0 , 0 ] , [ 0 , 1 , 0 ] , [ 0 , 0 , 1 ] , [ 1 , 1 , 0 ], [ 1 , 0 , 1 ], , [ 1 , 1 , 1 ], [ 1 , 1 , 1 ]}|
-        ,   {}
-        ,   {}
+                    |{ [ 1 , 0 , 0 ] , [ 0 , 1 , 0 ] , [ 0 , 0 , 1 ] , [ 1 , 1 , 0 ], [ 1 , 0 , 1 ], [0 , 1 , 1],
+                    |[ 0 , 0 , 0 ], [ 1 , 1 , 1 ]}|
                 ]
+    pseudocode for iteration:
+    def recursive_arity_distribution(sort,arity):
+    if arity >= 0:
+        for sort in sorts:
+            for ar in arity:
+                backtrack(ar,arity-ar) - reduce by arity
+
+    Consider iterative deepening
     """
-    return [enumerate_n_sort_fixed_arity(num_sorts, i) for i in range(num_arity+1)]
+    biglst = []
+    def recursive_arity_distribution(sorts : int, arity: int):
+        if arity >= 0:
+            for sort in range(sorts):
+                for ar in range(arity):
+                    biglst.append(enumerate_n_sort_fixed_arity(num_sorts, ar))
+                    if ar>0:
+                        recursive_arity_distribution(sorts,arity-ar)
+    for i in range(num_arity+1):
+        recursive_arity_distribution(num_sorts, i)
+    return biglst
 
 def enumerate_one_sort(n) -> list[list[int]]:
     def construct (k,lo,r) -> list[list[int]]:
@@ -130,10 +147,13 @@ def main():
 
     # for some reason I always need to track the number of sorts, I need to find
     # a cleanway to enuemerate through the stuff cleanly
-    print(enumerate_n_sort(2,3))
     for chunk in enumerate_n_sort(2,3):
-        for theory in chunk:
-            print(f"{pretty_print_n(2,theory)}\n")
+        print(f"check the stupid backtracking {chunk}\n")
+
+    for chunk in enumerate_n_sort(2,3):
+        if chunk:
+            for theory in chunk:
+                print(f"{pretty_print_n(2,theory)}\n")
 
 
 

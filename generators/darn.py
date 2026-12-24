@@ -1,6 +1,15 @@
-# try 1 sorted generation
-# try 1 sorted equation using pop (bottom up), push_top (top down)
-# and other expression assembler operations
+# Darn.py, Pesara Amarasekera
+# Cause "I'm slow at Ocaml ... darn. I'll use python instead"
+#
+# Purpose "I wrote this file cause I succk at writing Ocaml "fast" enough
+# it's easier to write terrible python code to get things started
+# than write "terrible" ocaml code, which is of higher quality
+#
+# TODO:
+# [X] try 1 sorted generation
+# [] try multisorted generation <-- In progress
+# [] try 1 sorted equation using pop (bottom up), push_top (top down) <-- Moved for later
+# [] and other expression assembler operations
 
 from itertools import chain # for concat map
 # chubby chubby
